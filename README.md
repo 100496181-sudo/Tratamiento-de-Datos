@@ -2,7 +2,7 @@
 
 Proyecto final de Tratamiento de Datos.
 
-Dado el resumen en inglés de un proyecto H2020, queremos predecir su disciplina científica según EuroSciVoc. Comparamos modelos que leen el resumen y, en la extensión, medimos cuánto aportan los datos de la ficha del proyecto, como el coste y la duración.
+A partir del resumen en inglés de cada proyecto H2020, queremos predecir su disciplina científica en EuroSciVoc. Para ello probamos varias formas de representar el texto y de clasificarlo. En la extensión medimos cuánto aportan los datos de la ficha, como el coste y la duración.
 
 [Resultados](#resultados-y-discusión) · [Extensión](#extensión) · [Conclusiones](#conclusiones) · [Cómo reproducirlo](#reproducción)
 
@@ -10,11 +10,11 @@ Dado el resumen en inglés de un proyecto H2020, queremos predecir su disciplina
 
 EuroSciVoc organiza las disciplinas en áreas generales (nivel 1) y subáreas (nivel 2). Para asignar una única subárea a cada proyecto, recorremos su lista de códigos y tomamos el primero que permite obtener una categoría válida de nivel 2. Guardamos también las categorías alternativas y el área general del código elegido para analizar errores y repetir la clasificación en nivel 1.
 
-De 35,378 proyectos y 19 variables se conservan **31,982** (90.4008 %), con **39 clases de nivel 2** y **6 de nivel 1**. Se excluyen 3396 sin etiqueta válida y 0 sin texto. [Auditoría completa](results/data_audit.json).
+El Excel original tiene 35.378 proyectos y 19 variables. Conservamos **31.982 proyectos** (90,4008 %), repartidos en **39 subáreas** de nivel 2 y **6 áreas** de nivel 1. Descartamos 3.396 proyectos porque no tenían una etiqueta válida. Todos tenían resumen. [Resumen de la preparación de datos](results/data_audit.json).
 
-El punto de control se reconcilia con la regla escrita. Al mirar solo el primer código se conservan 31,951 proyectos (90.3132 %). Al recorrer la lista hasta el primer código con nivel 2 se recuperan 31 adicionales. La taxonomía suministrada tiene 1,013 filas y 3 códigos ausentes.
+El 90,31 % que indica el enunciado sale si miramos solo el primer código de cada proyecto. Con esa regla quedan 31.951 proyectos (90,3132 %). Al buscar el primer código que permite obtener una subárea, como pide el enunciado, recuperamos 31 proyectos más. El Excel de EuroSciVoc tiene 1.013 filas y tres de ellas carecen de código.
 
-Entre los proyectos utilizados, el 32.23 % tiene una única categoría distinta de nivel 2 y el 47.23 % una única raíz. La etiqueta única simplifica un fenómeno multitemático y limita la interpretación del error.
+Solo el 32,23 % de los proyectos que usamos está anotado en una única subárea. En el nivel de áreas generales esa proporción sube al 47,23 %. Por eso, al revisar los fallos, comprobamos qué otras etiquetas tenía cada proyecto.
 
 ## Exploración
 
@@ -24,7 +24,7 @@ La clase mayoritaria es **biological sciences**, con el 10.83 % del conjunto. La
 
 La **exactitud** (*accuracy*) es la proporción de proyectos que el modelo clasifica correctamente. El **F1** de cada categoría combina la proporción de sus predicciones que son correctas (*precision*) y la proporción de sus casos reales que se detectan (*recall*). El **macro-F1** es la media de esos F1 y da el mismo peso a cada categoría. Lo usamos como métrica principal porque también refleja el rendimiento en las categorías poco frecuentes.
 
-La mediana de longitud es 276 palabras y el percentil 95, 307. El análisis de términos y los ejemplos se obtienen únicamente de entrenamiento.
+La mediana de longitud de los resúmenes es de 276 palabras y el percentil 95 es de 307. Solo usamos los resúmenes de entrenamiento para contar los términos frecuentes y escoger los ejemplos.
 
 ![Longitud de resúmenes](results/figures/summary_length.png)
 
@@ -60,13 +60,13 @@ La mediana de longitud es 276 palabras y el percentil 95, 307. El análisis de t
 | `publicationID` | `str` | 18166 |
 | `patentID` | `str` | 34499 |
 
-Cuando falta una fecha, la duración del proyecto queda como dato ausente. En la extensión, ese valor se imputa con la mediana de entrenamiento.
+Cuando falta una fecha, tratamos la duración del proyecto como un dato ausente. En la extensión usamos la mediana de las duraciones de entrenamiento para rellenarlo.
 
 ## Protocolo experimental
 
-Semilla 42. Partición por grupos de resumen normalizado: **22389 entrenamiento**, **4795 validación**, **4798 test**, aproximadamente 70/15/15. Los 24 registros adicionales con texto repetido se mantienen en el mismo grupo; 3 grupos tienen etiquetas diferentes. Se estratifica por la primera etiqueta del grupo. [Distribución por partición](results/class_distribution.csv).
+Usamos la semilla 42 para repartir los proyectos entre **entrenamiento (22.389)**, **validación (4.795)** y **prueba (4.798)**, aproximadamente en proporción 70/15/15. Si dos proyectos tienen el mismo resumen tras normalizar el texto, van a la misma partición. Hay 24 filas adicionales con un resumen repetido y en tres grupos las etiquetas difieren. Para mantener proporciones de clases parecidas, repartimos los grupos según la primera etiqueta de cada uno. [Distribución por partición](results/class_distribution.csv).
 
-Vocabulario, IDF, Word2Vec, SVD, imputación y escalado se ajustan solo con entrenamiento. Se eligen C, ponderación de clases, dropout, learning rate y época por macro-F1 de validación. Se conserva el modelo que mejor rindió en validación. El test se abre una vez fijadas todas las configuraciones. El [plan de evaluación](results/evaluation_plan.json) registra las huellas de los datos y de los modelos seleccionados.
+Ajustamos el vocabulario, el IDF, Word2Vec, la SVD, la imputación y el escalado solo con los datos de entrenamiento. Elegimos los ajustes de cada modelo según su macro-F1 en validación, incluida la época en los modelos neuronales. Usamos el conjunto de prueba cuando ya habíamos fijado las configuraciones. El plan guarda las huellas digitales de los datos y de los modelos elegidos. [Plan de evaluación](results/evaluation_plan.json).
 
 ## Representaciones y modelos
 
@@ -92,13 +92,13 @@ Las representaciones convierten cada resumen en un vector numérico. Con esos ve
 | Validación | 2.62 % | 0 | 0.08 % | 99.10 % |
 | Test | 2.54 % | 1 | 0.13 % | 98.87 % |
 
-Los porcentajes de Word2Vec se calculan sobre los tokens que quedan tras el preprocesamiento. El truncamiento de BERT se mide sobre los resúmenes de cada partición.
+En Word2Vec contamos los tokens que quedan fuera del vocabulario después de preprocesar el texto. En BERT contamos qué proporción de resúmenes tuvimos que recortar en cada partición.
 
 ## Resultados y discusión
 
-Los 22 experimentos (incluidos ambos niveles y la extensión) se han ejecutado con todo el conjunto preparado. Las configuraciones están fijadas por validación; las tablas siguientes muestran la evaluación de test. La ejecución utiliza CPU y el BERT compacto descrito arriba.
+Ejecutamos los 22 experimentos en CPU con todo el conjunto preparado. La cifra incluye los dos niveles y la extensión. Las tablas recogen el macro-F1 de validación y las métricas de los modelos en el conjunto de prueba.
 
-La [tabla de candidatos](results/validation_candidates.csv) reúne las búsquedas de SVM y extensión y las épocas de MLP y BERT. En nivel 1, SVM conserva C y pesos de nivel 2, MLP conserva dropout y BERT conserva la tasa de aprendizaje. MLP y BERT vuelven a elegir la época en validación con las nuevas etiquetas.
+Al pasar a seis áreas, reutilizamos C y los pesos de clase de la SVM, el dropout de la MLP y la tasa de aprendizaje de BERT. Volvimos a escoger la época de la MLP y de BERT en validación con las nuevas etiquetas. [Ajustes probados durante la validación](results/validation_candidates.csv).
 
 ### Nivel 2
 
@@ -120,17 +120,17 @@ La [tabla de candidatos](results/validation_candidates.csv) reúne las búsqueda
 
 Entre las tres configuraciones con BERT, el ajustado obtiene la mayor exactitud (44.60 %) y el macro-F1 más bajo (0.2262). Su F1 es cero en 16 de las 39 categorías. Tampoco acertó ningún proyecto de las diez categorías con menos ejemplos de entrenamiento. En el macro-F1, cada una de esas clases pesa lo mismo que una clase frecuente. [Desglose de BERT ajustado](results/per_class/l2_finetune.csv).
 
-El entrenamiento con entropía cruzada sin ponderar da el mismo peso a cada ejemplo, por lo que las categorías frecuentes aportan más ejemplos a la pérdida. Eso puede influir en el patrón observado. El límite de tokens y el presupuesto de épocas también condicionan el resultado. Para medir el efecto de cada decisión por separado haría falta variar una a la vez con los demás ajustes fijos.
+Durante el ajuste de BERT, todos los resúmenes pesan lo mismo en la función de pérdida. Las categorías frecuentes tienen más ejemplos y eso puede influir en los fallos de las categorías pequeñas. El recorte del texto y el límite de dos épocas también pueden influir. Para saber cuánto pesa cada decisión tendríamos que probar los cambios de uno en uno.
 
-La configuración elegida por validación es **l2_svm_tfidf**. De sus 2342 errores, 1158 (49.44 %) predicen otra categoría que también figuraba entre las etiquetas del proyecto. Esto muestra cómo influye en la evaluación la decisión de conservar una única etiqueta. [Análisis de errores](results/error_analysis.json).
+En validación elegimos TF-IDF con SVM lineal (`l2_svm_tfidf`). En el conjunto de prueba falló en 2.342 proyectos. En 1.158 de esos fallos (49,44 %), la categoría predicha también estaba anotada para el proyecto. [Análisis de errores](results/error_analysis.json).
 
 ![Confusión nivel 2](results/figures/confusion_l2.png)
 
 [Desglose por clase del modelo seleccionado](results/per_class/l2_svm_tfidf.csv).
 
-El 34.50 % de los errores enfrenta categorías de nivel 2 con la misma raíz. El resto cruza ramas de primer nivel.
+En el 34,50 % de esos errores, las dos subáreas pertenecían a la misma área general. En los demás casos, la subárea predicha pertenecía a otra rama.
 
-Las dos categorías más frecuentes en test y las dos con menos ejemplos ilustran por qué el soporte importa al interpretar F1 por clase. En una categoría rara, una sola predicción puede cambiar mucho el resultado.
+La tabla muestra las dos categorías con más proyectos en prueba y las dos con menos. Cuando hay pocos casos, acertar un proyecto más puede cambiar mucho el F1 de esa categoría.
 
 | Categoría | Casos en test | Precisión | Recall | F1 |
 | --- | --- | --- | --- | --- |
@@ -139,7 +139,7 @@ Las dos categorías más frecuentes en test y las dos con menos ejemplos ilustra
 | other medical sciences | 1 | 0.000 | 0.000 | 0.000 |
 | environmental biotechnology | 4 | 0.000 | 0.000 | 0.000 |
 
-Confusiones más frecuentes (conteos, por tanto influidos por el tamaño de las clases):
+La tabla recoge las confusiones más frecuentes en número de proyectos. Las categorías grandes tienen más casos en los que pueden aparecer errores.
 
 | Clase real | Predicción | Errores |
 | --- | --- | --- |
@@ -170,13 +170,13 @@ Confusiones más frecuentes (conteos, por tanto influidos por el tamaño de las 
 
 ![Comparación nivel 1](results/figures/comparison_l1.png)
 
-La configuración elegida por validación es **l1_svm_tfidf**. De sus 1581 errores, el 58.76 % coincide con un área de nivel 1 que figuraba como alternativa entre las etiquetas del proyecto. [Análisis de errores](results/error_analysis.json).
+En nivel 1 también elegimos TF-IDF con SVM lineal (`l1_svm_tfidf`). En prueba falló en 1.581 proyectos. En el 58,76 % de esos fallos, predijo un área que también estaba anotada para ese proyecto. [Análisis de errores](results/error_analysis.json).
 
 ![Confusión nivel 1](results/figures/confusion_l1.png)
 
 [Desglose por clase del modelo seleccionado](results/per_class/l1_svm_tfidf.csv).
 
-Confusiones más frecuentes (conteos, por tanto influidos por el tamaño de las clases):
+Estas fueron las confusiones más frecuentes entre las seis áreas generales.
 
 | Clase real | Predicción | Errores |
 | --- | --- | --- |
@@ -191,19 +191,15 @@ Confusiones más frecuentes (conteos, por tanto influidos por el tamaño de las 
 
 ### Incertidumbre y granularidad
 
-Intervalos percentiles bootstrap al 95 % con 2000 remuestreos por grupo de texto. Las diferencias se comparan con remuestreo **pareado**: se usa la misma muestra para cada par. No existe un umbral universal de puntos de F1: para cada par se informa el intervalo de su diferencia. Solo hay evidencia de diferencia con este criterio cuando el intervalo excluye cero. Los intervalos condicionan el análisis al entrenamiento fijo y no corrigen las múltiples comparaciones exploratorias.
+Para estimar la incertidumbre, construimos 2.000 muestras seleccionando grupos de resúmenes del test con reemplazo. Usamos los percentiles para obtener intervalos *bootstrap* del 95 %. En cada comparación usamos las mismas muestras para ambos modelos. Así obtenemos un intervalo **pareado** para su diferencia de macro-F1. Cuando ese intervalo incluye cero, el test es compatible con que la diferencia sea nula.
 
-Cada remuestra mantiene el conjunto fijo de clases. Una clase muy escasa puede quedar ausente al remuestrear, de modo que conviene leer los intervalos junto al soporte. Por ejemplo, `other medical sciences` cuenta con un solo caso en test en el conjunto suministrado. Véase el desglose por clase.
+Durante el remuestreo usamos los modelos ya entrenados y mantenemos la misma lista de clases. Una muestra puede quedarse sin ejemplos de una clase rara. Por ejemplo, `other medical sciences` tiene un solo proyecto en el test original. Conviene mirar los intervalos junto al número de casos por clase. Los intervalos de cada par se calculan sin una corrección por el número total de comparaciones.
 
 [Todas las diferencias pareadas](results/paired_comparisons.csv) y [métricas completas](results/metrics.csv).
 
-Nivel 2: las 10 comparaciones del modelo seleccionado tienen intervalos de diferencia que excluyen cero. Existe evidencia de diferencia con el criterio pareado, condicionada al entrenamiento y sin corregir multiplicidad.
+Con 39 subáreas, los intervalos de las diez comparaciones de la SVM con TF-IDF frente a las demás configuraciones favorecen a la SVM. Con seis áreas, esto ocurre en nueve comparaciones. En la comparación restante, frente a BERT ajustado, el intervalo incluye cero.
 
-Nivel 1: el intervalo incluye cero al comparar el modelo seleccionado con **l1_finetune**. No se afirma una mejora demostrada frente a esas configuraciones. Las otras 9 diferencias excluyen cero según el criterio pareado, con las limitaciones anteriores.
-
-Orden por macro-F1 con SVM. En nivel 2, **tfidf > word2vec > contextual**. En nivel 1, **tfidf > word2vec > contextual**. Los intervalos de las diferencias indican qué posiciones pueden distinguirse con este test.
-
-Orden por macro-F1 con MLP. En nivel 2, **word2vec > tfidf > contextual**. En nivel 1, **word2vec > tfidf > contextual**. Los intervalos de las diferencias indican qué posiciones pueden distinguirse con este test.
+El orden de las tres representaciones se repite al pasar de 39 subáreas a seis áreas. Con SVM, primero queda TF-IDF, seguido de Word2Vec y BERT congelado. Con la MLP, Word2Vec queda primero, seguido de TF-IDF y BERT congelado. La tabla muestra los intervalos de algunas de esas diferencias.
 
 | Nivel | Comparación | Δ macro-F1 | IC 95 % |
 | --- | --- | --- | --- |
@@ -214,11 +210,11 @@ Orden por macro-F1 con MLP. En nivel 2, **word2vec > tfidf > contextual**. En ni
 | 1 | MLP: Word2Vec − TF-IDF | +0.0071 | [-0.0080, 0.0218] |
 | 1 | SVM con TF-IDF − BERT ajustado | +0.0116 | [-0.0086, 0.0330] |
 
-Con la MLP, el orden observado de Word2Vec y TF-IDF se mantiene en ambos niveles. En el nivel 1, su diferencia queda dentro de la incertidumbre. También en ese nivel, el intervalo de SVM con TF-IDF frente a BERT ajustado incluye cero.
+Con la MLP de nivel 1, Word2Vec queda por delante de TF-IDF en la tabla. El intervalo de esa diferencia incluye cero.
 
-La MLP con TF-IDF recibe una proyección a 128 componentes ajustada sin etiquetas. Al comprimir el texto pueden perder peso términos útiles para distinguir algunos temas. La SVM lineal aprovecha directamente los n-gramas de la matriz dispersa. Para atribuir una parte de la diferencia con Word2Vec a la reducción haría falta medir la misma MLP con TF-IDF a distintas dimensiones.
+La SVM usa el vector de TF-IDF completo. Para la MLP lo reducimos a 128 componentes con SVD, que ajustamos sin usar las etiquetas. Es posible que en esa reducción se pierda parte de la información de algunos términos. Probar otras dimensiones con la misma MLP permitiría comprobar cuánto influye esa decisión.
 
-Por ejemplo, al comparar SVM con TF-IDF y BERT ajustado en nivel 1, la ventaja observada de SVM es de 0.0116 y el extremo inferior del intervalo es −0.0086. Con ese margen inferior de 0.0202, la ventaja observada tendría que superar 0.0202 para que todo el intervalo favoreciera a SVM. Cada par tiene su propio margen de incertidumbre.
+¿Qué diferencia haría falta para distinguir dos modelos? En nivel 1, la SVM con TF-IDF supera a BERT ajustado por 0,0116, y el intervalo baja hasta −0,0086. Si se mantuviera ese margen inferior de 0,0202, la ventaja tendría que ser mayor que 0,0202 para que todo el intervalo quedara por encima de cero. El margen depende de la pareja de modelos.
 
 Las curvas siguientes muestran la pérdida de entrenamiento y el macro-F1 de validación por época en las redes de nivel 2. El macro-F1 de validación se usó para elegir la época de cada modelo.
 
@@ -228,7 +224,9 @@ Las curvas siguientes muestran la pérdida de entrenamiento y el macro-F1 de val
 
 ¿Cuánto podemos predecir a partir de la ficha administrativa del proyecto? Entrenamos tres regresiones logísticas con las mismas particiones y búsqueda de C. Una recibe solo el resumen representado con TF-IDF, otra solo los metadatos y la tercera recibe ambas entradas.
 
-Los metadatos son log(1+coste), log(1+contribución UE), duración en días, número de países distintos y país coordinador. Para contar países se leen los códigos de `countryContr`, se separan los códigos unidos por punto y coma y se eliminan repeticiones. La mediana, los indicadores de ausencia, StandardScaler y la codificación one-hot se ajustan solo con entrenamiento. Se excluyen `topic`, `topic_title`, códigos temáticos, publicaciones y patentes. La ponderación de los metadatos en la combinación se elige entre {0.3, 1, 3} por validación.
+De la ficha usamos el coste, la contribución de la UE, la duración en días, el país coordinador y el número de países distintos que participan. Aplicamos `log(1 + x)` a las dos cantidades de dinero. Contamos los países a partir de `countryContr`, separando los códigos por punto y coma y quitando los repetidos.
+
+Ajustamos la imputación por mediana, los indicadores de ausencia, el escalado con `StandardScaler` y la codificación *one-hot* solo con entrenamiento. Dejamos fuera `topic`, `topic_title`, los códigos temáticos, las publicaciones y las patentes. En la variante que combina ficha y resumen, elegimos el peso de los metadatos entre {0.3, 1, 3} según la validación.
 
 | Nivel | Entrada | Accuracy | Macro-F1 |
 | --- | --- | --- | --- |
@@ -239,7 +237,7 @@ Los metadatos son log(1+coste), log(1+contribución UE), duración en días, nú
 | 1 | Solo metadatos | 0.3989 | 0.1533 |
 | 1 | Resumen + metadatos | 0.6790 | 0.5940 |
 
-En nivel 2, la regresión logística con ambas entradas alcanza un 51.79 % de aciertos y 0.3464 de macro-F1. En SVM con TF-IDF esas cifras son 51.19 % y 0.4024. La comparación entre ambos cambia el algoritmo y la ponderación de las clases, entre otros ajustes. Dentro de la extensión, los tres experimentos usan regresión logística sin ponderar las clases y las mismas particiones, de modo que podemos comparar lo que aporta cada entrada bajo ese protocolo.
+En nivel 2, la regresión logística con resumen y ficha logra un 51,79 % de aciertos y un macro-F1 de 0,3464. La SVM con TF-IDF logra un 51,19 % de aciertos y un macro-F1 de 0,4024. Cambian tanto el algoritmo como los ajustes. Para medir lo que aporta cada entrada, comparamos las tres regresiones logísticas con las mismas particiones y sin pesos de clase.
 
 Para medir qué aporta añadir la ficha al resumen, calculamos la diferencia de macro-F1 entre usar ambas entradas y usar solo el resumen.
 
@@ -248,21 +246,21 @@ Para medir qué aporta añadir la ficha al resumen, calculamos la diferencia de 
 | 2 | +0.0011 | [-0.0092, 0.0115] |
 | 1 | −0.0038 | [-0.0144, 0.0070] |
 
-La ficha por sí sola alcanza un macro-F1 mucho menor que el resumen. Al añadirla, el nivel 2 sube ligeramente y el nivel 1 baja ligeramente. Como ambos intervalos incluyen cero, esas variaciones son compatibles con una diferencia nula. [Comparaciones pareadas](results/paired_comparisons.csv).
+La ficha por sí sola consigue un macro-F1 mucho menor que el resumen. Al añadirla al texto, el macro-F1 sube un poco en nivel 2 y baja un poco en nivel 1. En ambos casos, el intervalo incluye cero y queda sin demostrar una mejora. [Comparaciones pareadas](results/paired_comparisons.csv).
 
 ## Conclusiones
 
-- **¿Qué modelo elegiríamos?** La validación seleccionó TF-IDF con SVM lineal en los dos niveles. Al distinguir las 39 subáreas, acertó 2456 de 4798 proyectos (51.19 %), con un macro-F1 de 0.4024. Al distinguir las seis áreas generales, acertó 3217 de 4798 (67.05 %), con un macro-F1 de 0.6153. [Tablas de resultados](#resultados-y-discusión).
-- **¿Qué cambia al pasar a seis áreas?** El orden observado de las representaciones se mantiene dentro de cada clasificador. TF-IDF queda primero con SVM y Word2Vec con la MLP. En nivel 1, la ventaja de Word2Vec sobre TF-IDF con la MLP queda dentro de la incertidumbre. La SVM con TF-IDF superó al BERT ajustado en nivel 2. En nivel 1, la diferencia se acorta y su intervalo incluye cero. [Comparación por nivel](#incertidumbre-y-granularidad).
-- **¿Qué nos dicen los errores?** En nivel 2, el 34.50 % de los fallos de la SVM con TF-IDF ocurre entre subáreas de la misma rama. El resto cruza ramas. En el 49.44 % de sus fallos, el modelo predijo una etiqueta alternativa que también estaba anotada. Con una única etiqueta por proyecto, el modelo se evalúa por su coincidencia con la categoría elegida, incluso cuando el proyecto tiene varios temas. [Análisis de errores](results/error_analysis.json).
-- **¿Qué aporta la ficha?** En la extensión, el resumen aporta la mayor parte de la capacidad predictiva. Añadir coste, duración, financiación y países cambia poco el macro-F1, y en los dos niveles el intervalo incluye cero. Con las variables estudiadas y este clasificador, la mejora queda sin demostrar. [Resultados de la extensión](#extensión).
+- **¿Qué modelo elegiríamos?** Elegimos TF-IDF con SVM lineal en validación en los dos niveles. Al distinguir 39 subáreas, acertó 2.456 de 4.798 proyectos (51,19 %) y obtuvo 0,4024 de macro-F1. Con seis áreas generales acertó 3.217 de 4.798 (67,05 %) y obtuvo 0,6153 de macro-F1. [Tablas de resultados](#resultados-y-discusión).
+- **¿Qué cambia al pasar a seis áreas?** El orden de las representaciones se mantiene. TF-IDF queda primero con SVM y Word2Vec con la MLP. Con seis áreas, la ventaja de Word2Vec sobre TF-IDF con la MLP es pequeña y su intervalo incluye cero. La SVM con TF-IDF superó al BERT ajustado al predecir subáreas. Al pasar a seis áreas, esa diferencia se reduce y su intervalo incluye cero. [Comparación por nivel](#incertidumbre-y-granularidad).
+- **¿Qué nos dicen los errores?** El 34,50 % de los fallos de la SVM de nivel 2 se produjo entre subáreas de la misma rama. En el 49,44 % de los fallos, la SVM predijo otro tema que ya figuraba entre las etiquetas del proyecto. Esos casos se cuentan como fallos porque evaluamos una única etiqueta por proyecto. [Análisis de errores](results/error_analysis.json).
+- **¿Qué aporta la ficha?** En la extensión, el resumen fue lo más informativo. Con esta regresión logística, añadir los datos de la ficha apenas cambió el macro-F1. En los dos niveles, el intervalo de esa diferencia incluye cero. [Resultados de la extensión](#extensión).
 
 ## Limitaciones
 
-- **Etiquetas.** Una sola categoría simplifica proyectos que tratan varios temas. Además, el proceso de anotación es parcialmente automático y cuenta con revisión experta. Parte de la correspondencia de las etiquetas con el texto podría proceder de ese proceso.
-- **Clases pequeñas y tamaño del test.** En algunas clases hay muy pocos casos y un acierto puede cambiar mucho su F1. Los intervalos estiman la incertidumbre del test para los modelos ya entrenados. Para estimar cuánto varían los resultados entre entrenamientos haría falta repetir con varias semillas. La partición agrupa duplicados exactos tras normalizar el texto y podrían quedar resúmenes muy parecidos en grupos distintos.
-- **Configuraciones de los modelos.** El BERT ajustado recortó el 98.87 % de los resúmenes de test con el límite de 128 tokens y se entrenó como máximo dos épocas por candidato. También dio el mismo peso a cada proyecto durante el entrenamiento, con más ejemplos de las clases frecuentes. Estas decisiones pueden haber influido en el resultado. En TF-IDF, la reducción dimensional de la MLP también condiciona la comparación con la SVM.
-- **Alcance de la extensión.** Estimamos la utilidad de cinco variables administrativas para predecir temas con regresión logística. El experimento mide su capacidad predictiva y deja abierta su utilidad con otras variables o configuraciones.
+- **Etiquetas.** Al usar una categoría por proyecto se pierde información sobre los proyectos que tratan varios temas. Como la anotación combina sugerencias automáticas con revisión experta, parte de la relación entre el resumen y su etiqueta puede venir del propio proceso de anotación.
+- **Particiones y clases pequeñas.** En las clases con pocos proyectos de prueba, un solo acierto puede cambiar bastante el F1. Los intervalos se calculan con los modelos ya entrenados. Para medir cuánto cambiaría el resultado al entrenar de nuevo, habría que repetir con varias semillas. Al dividir los datos agrupamos los resúmenes idénticos tras normalizarlos, y pueden quedar textos muy parecidos en particiones distintas.
+- **Configuraciones de los modelos.** Con el límite de 128 tokens, el BERT ajustado recortó el 98,87 % de los resúmenes de prueba. Entrenamos cada candidato un máximo de dos épocas y dimos el mismo peso a cada ejemplo. Estas decisiones pueden haber influido en el resultado. En la comparación entre SVM y MLP con TF-IDF hay que tener en cuenta que la MLP recibe un vector reducido.
+- **Alcance de la extensión.** Los resultados corresponden a las cinco variables que probamos con regresión logística. Queda por ver cómo funcionarían otros datos de la ficha u otros clasificadores.
 
 ## Trabajo futuro
 
