@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cordis-cuatro-partes"
+version = "0.1.0"
+description = "Clasificación temática de proyectos H2020: cuatro bloques y protocolo compartido"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26,<3", "pandas>=2.2,<4", "openpyxl>=3.1,<4",
+  "scipy>=1.12,<2", "scikit-learn>=1.5,<2", "matplotlib>=3.9,<4",
+  "threadpoolctl>=3.1,<4",
+  "gensim>=4.4,<5", "nltk>=3.9,<4", "wordcloud>=1.9,<2",
+  "torch>=2.6,<3", "transformers>=4.45,<5", "safetensors>=0.4", "truststore>=0.10"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+cordis = "cordis.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

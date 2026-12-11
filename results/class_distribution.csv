@@ -1,0 +1,40 @@
+code,category,train,validation,test
+101,sociology,983,211,211
+103,media and communications,29,6,6
+105,educational sciences,95,21,21
+107,languages and literature,217,47,47
+109,arts,136,29,29
+111,"philosophy, ethics and religion",165,35,35
+113,history and archaeology,240,51,51
+115,other humanities,44,10,10
+33,health sciences,432,92,92
+35,basic medicine,1340,287,287
+37,medical biotechnology,495,106,106
+39,clinical medicine,1322,283,283
+41,other medical sciences,7,1,1
+43,physical sciences,1829,392,392
+45,earth and related environmental sciences,713,153,153
+47,computer and information sciences,2037,437,438
+49,biological sciences,2424,520,520
+51,mathematics,651,139,139
+53,chemical sciences,1112,237,237
+57,medical engineering,91,19,19
+59,other engineering and technologies,155,33,33
+61,industrial biotechnology,67,14,14
+63,materials engineering,669,143,143
+65,chemical engineering,90,20,20
+67,environmental engineering,1417,303,303
+69,nanotechnology,174,38,38
+71,environmental biotechnology,22,4,4
+73,"electrical engineering, electronic engineering, information engineering",1337,286,286
+75,mechanical engineering,397,85,85
+77,civil engineering,222,47,47
+79,agricultural biotechnology,23,5,5
+81,"agriculture, forestry, and fisheries",320,69,69
+83,animal and dairy science,92,20,20
+87,veterinary sciences,16,4,4
+89,law,103,22,22
+91,economics and business,1325,284,286
+93,psychology,201,43,43
+97,political sciences,593,127,127
+99,social geography,804,172,172

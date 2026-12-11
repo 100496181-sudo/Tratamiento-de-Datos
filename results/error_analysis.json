@@ -1,0 +1,123 @@
+{
+  "l2_baseline": {
+    "n_errors": 4278,
+    "n_errors_in_discarded_labels": 506,
+    "fraction_errors_in_discarded_labels": 0.11827956989247312,
+    "fraction_errors_same_parent": 0.317671809256662
+  },
+  "l2_finetune": {
+    "n_errors": 2658,
+    "n_errors_in_discarded_labels": 1088,
+    "fraction_errors_in_discarded_labels": 0.40933032355154253,
+    "fraction_errors_same_parent": 0.37057938299473286
+  },
+  "l2_svm_tfidf": {
+    "n_errors": 2342,
+    "n_errors_in_discarded_labels": 1158,
+    "fraction_errors_in_discarded_labels": 0.49444918872758326,
+    "fraction_errors_same_parent": 0.34500426985482496
+  },
+  "l2_svm_word2vec": {
+    "n_errors": 2572,
+    "n_errors_in_discarded_labels": 1209,
+    "fraction_errors_in_discarded_labels": 0.47006220839813373,
+    "fraction_errors_same_parent": 0.34720062208398134
+  },
+  "l2_svm_contextual": {
+    "n_errors": 3243,
+    "n_errors_in_discarded_labels": 954,
+    "fraction_errors_in_discarded_labels": 0.29417206290471787,
+    "fraction_errors_same_parent": 0.33765032377428306
+  },
+  "l2_mlp_tfidf": {
+    "n_errors": 2622,
+    "n_errors_in_discarded_labels": 1220,
+    "fraction_errors_in_discarded_labels": 0.4652936689549962,
+    "fraction_errors_same_parent": 0.3501144164759725
+  },
+  "l2_mlp_word2vec": {
+    "n_errors": 2621,
+    "n_errors_in_discarded_labels": 1210,
+    "fraction_errors_in_discarded_labels": 0.4616558565433041,
+    "fraction_errors_same_parent": 0.3655093475772606
+  },
+  "l2_mlp_contextual": {
+    "n_errors": 2852,
+    "n_errors_in_discarded_labels": 1170,
+    "fraction_errors_in_discarded_labels": 0.4102384291725105,
+    "fraction_errors_same_parent": 0.37798036465638146
+  },
+  "l2_extension_text": {
+    "n_errors": 2315,
+    "n_errors_in_discarded_labels": 1222,
+    "fraction_errors_in_discarded_labels": 0.5278617710583153,
+    "fraction_errors_same_parent": 0.33952483801295896
+  },
+  "l2_extension_metadata": {
+    "n_errors": 4107,
+    "n_errors_in_discarded_labels": 582,
+    "fraction_errors_in_discarded_labels": 0.14170927684441198,
+    "fraction_errors_same_parent": 0.2885317750182615
+  },
+  "l2_extension_combined": {
+    "n_errors": 2313,
+    "n_errors_in_discarded_labels": 1223,
+    "fraction_errors_in_discarded_labels": 0.5287505404236922,
+    "fraction_errors_same_parent": 0.34327712926934717
+  },
+  "l1_baseline": {
+    "n_errors": 2919,
+    "n_errors_in_discarded_labels": 1120,
+    "fraction_errors_in_discarded_labels": 0.38369304556354916
+  },
+  "l1_finetune": {
+    "n_errors": 1679,
+    "n_errors_in_discarded_labels": 953,
+    "fraction_errors_in_discarded_labels": 0.5675997617629541
+  },
+  "l1_svm_tfidf": {
+    "n_errors": 1581,
+    "n_errors_in_discarded_labels": 929,
+    "fraction_errors_in_discarded_labels": 0.5876027830487034
+  },
+  "l1_svm_word2vec": {
+    "n_errors": 1723,
+    "n_errors_in_discarded_labels": 1007,
+    "fraction_errors_in_discarded_labels": 0.5844457341845618
+  },
+  "l1_svm_contextual": {
+    "n_errors": 1987,
+    "n_errors_in_discarded_labels": 1048,
+    "fraction_errors_in_discarded_labels": 0.5274282838449924
+  },
+  "l1_mlp_tfidf": {
+    "n_errors": 1708,
+    "n_errors_in_discarded_labels": 998,
+    "fraction_errors_in_discarded_labels": 0.5843091334894613
+  },
+  "l1_mlp_word2vec": {
+    "n_errors": 1713,
+    "n_errors_in_discarded_labels": 1008,
+    "fraction_errors_in_discarded_labels": 0.5884413309982487
+  },
+  "l1_mlp_contextual": {
+    "n_errors": 1835,
+    "n_errors_in_discarded_labels": 1054,
+    "fraction_errors_in_discarded_labels": 0.5743869209809265
+  },
+  "l1_extension_text": {
+    "n_errors": 1545,
+    "n_errors_in_discarded_labels": 937,
+    "fraction_errors_in_discarded_labels": 0.6064724919093851
+  },
+  "l1_extension_metadata": {
+    "n_errors": 2884,
+    "n_errors_in_discarded_labels": 1078,
+    "fraction_errors_in_discarded_labels": 0.3737864077669903
+  },
+  "l1_extension_combined": {
+    "n_errors": 1540,
+    "n_errors_in_discarded_labels": 937,
+    "fraction_errors_in_discarded_labels": 0.6084415584415584
+  }
+}

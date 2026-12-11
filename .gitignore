@@ -1,0 +1,17 @@
+# Entorno y cachés de Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.cache/
+
+# Datos locales y archivos que se regeneran
+data/
+artifacts/
+results/reproduction/
+*.xlsx
+*.zip
+*.pt
+*.safetensors
+*.joblib

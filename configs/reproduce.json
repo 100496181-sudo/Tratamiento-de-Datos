@@ -1,0 +1,6 @@
+{
+  "extends": "default.json",
+  "processed_dir": "data/processed/reproduction",
+  "artifacts_dir": "artifacts/reproduction",
+  "results_dir": "results/reproduction"
+}
